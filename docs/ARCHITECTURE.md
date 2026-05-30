@@ -1,0 +1,71 @@
+# Jellyfin — Architecture & Tech Stack
+
+## What is it
+
+A self-hosted media server (Plex/Emby alternative). Streams movies, TV, music to phones, TVs, browsers. Open source.
+
+## Tech stack
+
+| Layer | Tech |
+|---|---|
+| App | Jellyfin (.NET) — official Docker image `docker.io/jellyfin/jellyfin` |
+| Container | Helm chart `jellyfin/jellyfin` |
+| Storage (config) | PVC on `local-path` StorageClass (VM ext4) |
+| Storage (media) | hostPath PVC pointing at HDD (`/Volumes/Seeni's HDD/jellyfin/media/`) |
+| Ingress | Tailscale Ingress (HTTPS) + LAN via launchd port-forward |
+| Cluster | k3s in OrbStack |
+
+## Source code
+
+Jellyfin is **off-the-shelf** — no custom code. We just provide config and storage.
+
+| | |
+|---|---|
+| Upstream code | https://github.com/jellyfin/jellyfin |
+| Helm chart | https://github.com/jellyfin/jellyfin-helm |
+| Docker image | https://hub.docker.com/r/jellyfin/jellyfin |
+
+## Local config files
+
+| File | Purpose |
+|---|---|
+| `~/homelab/jellyfin-values.yaml` | Helm values (resource limits, probes, mounts) |
+| `~/homelab/storage.yaml` | media PV/PVC pointing at HDD |
+| `docs/configs/jellyfin-values.yaml` | Snapshot for reference |
+
+## Data layout
+
+```
+/Volumes/Seeni's HDD/jellyfin/
+├── media/
+│   ├── movies/
+│   │   └── <Name (Year)>/<file.mkv>
+│   ├── tvshows/
+│   │   └── <Show>/Season 01/<S01E01.mkv>
+│   └── music/
+└── config/                ← NOT used currently. Config moved to local-path.
+    (orphaned — can be deleted)
+```
+
+Inside the pod:
+```
+/media/movies, /media/tvshows, /media/music    ← from media PVC (HDD)
+/config                                          ← from config PVC (local-path)
+/cache                                           ← emptyDir, regenerated on restart
+```
+
+## Design decisions
+
+- **Config on local-path, not HDD** — exFAT-on-USB caused "Too many open files in system" errors during library scans. Moved config (small) to VM ext4. Media (large, read-mostly) stays on HDD.
+- **No photos mount** — we previously mounted Immich's photo library into Jellyfin at `/photos`, but Jellyfin's library scan on a live-growing folder triggered the same exFAT errors. Photos are now Immich-only.
+- **LAN port-forward exposed (0.0.0.0)** — the TV doesn't have Tailscale, so it uses the Mac's LAN IP. Same launchd job that exposes Immich/docs.
+
+## What you'd change to upgrade Jellyfin major-version
+
+Mostly hands-off — Helm's `image.tag` pins a version. Bump the values file, `helm upgrade`. Jellyfin handles its own DB migration. See [MAINTENANCE.md](MAINTENANCE.md).
+
+## Reference
+
+- Jellyfin docs: https://jellyfin.org/docs/
+- Helm chart values: `helm show values jellyfin/jellyfin`
+- API docs: https://api.jellyfin.org/
