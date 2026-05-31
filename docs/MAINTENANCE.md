@@ -1,5 +1,7 @@
 # Jellyfin — Deployment & Maintenance
 
+**On this page:** [Deploy / redeploy](#deploy--redeploy) · [Storage](#storage) · [Common operations](#common-operations) · [Backup](#backup) · [Troubleshooting](#troubleshooting)
+
 ## Deploy / redeploy
 
 Jellyfin runs via the official Helm chart (`jellyfin/jellyfin`). Values are in `~/homelab/jellyfin-values.yaml`.
