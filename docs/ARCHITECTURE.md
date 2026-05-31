@@ -1,5 +1,7 @@
 # Jellyfin — Architecture & Tech Stack
 
+**On this page:** [Deployment diagram](#deployment-diagram) · [What is it](#what-is-it) · [Tech stack](#tech-stack) · [Source code](#source-code) · [Local config files](#local-config-files) · [Data layout](#data-layout) · [Design decisions](#design-decisions) · [What you'd change to upgrade Jellyfin major-version](#what-youd-change-to-upgrade-jellyfin-major-version) · [Reference](#reference)
+
 ## Deployment diagram
 
 ```mermaid

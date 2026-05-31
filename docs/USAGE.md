@@ -2,6 +2,8 @@
 
 How to use Jellyfin day-to-day. See [README](README.md) for access URLs and [MAINTENANCE](MAINTENANCE.md) for ops.
 
+**On this page:** [Watch on the iPhone](#watch-on-the-iphone) · [Watch on the Philips TV](#watch-on-the-philips-tv) · [Add a new movie](#add-a-new-movie) · [Add a TV show](#add-a-tv-show) · [Cast from iPhone to TV (no Jellyfin TV app needed)](#cast-from-iphone-to-tv-no-jellyfin-tv-app-needed) · [Tips](#tips)
+
 ---
 
 ## Watch on the iPhone
