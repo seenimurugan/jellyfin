@@ -1,5 +1,19 @@
 # Jellyfin — Architecture & Tech Stack
 
+## Deployment diagram
+
+```mermaid
+graph TD
+    A[Browser / TV / Mobile on Tailnet] -->|HTTPS| B[Tailscale Ingress\njellyfin.stoat-perch.ts.net]
+    B --> C[jellyfin Service\nport 8096]
+    C --> D[Jellyfin Pod\n.NET]
+    D --> E[jellyfin-config-pvc\nlocal-path ext4\nconfig + metadata]
+    D --> F[jellyfin-media-localpath-pvc\nSSD media files]
+    D --> G[hostPath /media-hdd\nHDD tiered large files]
+    H[moviesda scraper] -->|writes Tamil movies| F
+    I[Radarr / qBittorrent] -->|writes English movies| F
+```
+
 ## What is it
 
 A self-hosted media server (Plex/Emby alternative). Streams movies, TV, music to phones, TVs, browsers. Open source.
