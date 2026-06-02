@@ -13,9 +13,9 @@ persistence:
   media:
     enabled: true
     type: pvc
-    # SSD-backed media (local-path). Was briefly `jellyfin-media-pvc` (HDD)
-    # — that PVC's hostPath no longer exists post-reformat (2026-05-30).
-    existingClaim: jellyfin-media-localpath-pvc
+    # hostPath-backed PV/PVC pointing directly at /Users/nila/movies on SSD.
+    # (jellyfin-media-localpath-pvc was a stale local-path PVC; replaced 2026-06-02.)
+    existingClaim: jellyfin-media-hostpath-pvc
 
 # HDD tier mount — symlinks created by tier-mover-jellyfin target /media-hdd/...
 # Without this mount, Jellyfin can't play files that were tiered to HDD.
@@ -23,7 +23,7 @@ persistence:
 volumes:
   - name: media-hdd
     hostPath:
-      path: ${HOMELAB_HDD_PATH}/jellyfin-media
+      path: ${HOMELAB_TIER_HDD_PATH}/jellyfin-media
       type: ""
 
 volumeMounts:
