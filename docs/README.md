@@ -31,7 +31,7 @@ Jellyfin is set up on first visit via the web wizard — create an admin account
 - Stream movies and TV shows to any screen (phone/TV/browser) — no transcoding required for modern clients.
 - Tamil Movies library fed by the [moviesda scraper](../moviesda/README.md).
 - English movies library managed by the [arr stack](../arrstack/arr-stack.md) (Radarr + qBittorrent).
-- Large-file tiering: files >3 GB are moved to the external HDD by the Storage Console CronJob; the HDD is re-mounted at `/media-hdd` so Jellyfin can still play them.
+- Large-file tiering: files >3 GB are moved to the external HDD by the Storage Console CronJob and served via a propagation-safe `/hdd-root` mount (self-healing on HDD unplug/replug — no pod restart needed).
 
 ---
 
@@ -43,7 +43,7 @@ Jellyfin is set up on first visit via the web wizard — create an admin account
 | Deploy | Helm chart `jellyfin/jellyfin` |
 | Storage (config) | PVC on `local-path` (VM ext4) |
 | Storage (media SSD) | `jellyfin-media-localpath-pvc` (local-path ext4) |
-| Storage (media HDD) | hostPath `/Volumes/Seeni's HDD/jellyfin-media` mounted at `/media-hdd` |
+| Storage (media HDD) | hostPath `/Volumes` at `/hdd-root` (`HostToContainer`) — tiered files at `/hdd-root/homelab-hdd/jellyfin-media/` |
 | Ingress | Tailscale Ingress (HTTPS) + LAN via launchd port-forward |
 
 ---
