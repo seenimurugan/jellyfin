@@ -17,18 +17,26 @@ persistence:
     # (jellyfin-media-localpath-pvc was a stale local-path PVC; replaced 2026-06-02.)
     existingClaim: jellyfin-media-hostpath-pvc
 
-# HDD tier mount — symlinks created by tier-mover-jellyfin target /media-hdd/...
-# Without this mount, Jellyfin can't play files that were tiered to HDD.
-# type: "" required (do NOT use DirectoryOrCreate — see OrbStack HDD mount fd limit).
+# HDD tier mount — propagation-safe (hdd-root).
+# Tiered films (>3 GiB) are moved to the HDD by tier-mover-jellyfin and replaced
+# on SSD with symlinks targeting /hdd-root/homelab-hdd/jellyfin-media/... .
+# The parent /Volumes is mounted (type: Directory) with
+# mountPropagation: HostToContainer so an HDD unplug fast-fails inside the
+# container instead of hanging the pod, and a host replug auto-recovers (the
+# host remount propagates through the bind — no pod restart needed).
+# The legacy direct /media-hdd hostPath mount was removed 2026-06-06 after the
+# symlink re-point + playback verification (see storage-console
+# scripts/jellyfin-revert-symlinks-to-media-hdd.sh for the rollback path).
 volumes:
-  - name: media-hdd
+  - name: hdd-root
     hostPath:
-      path: ${HOMELAB_TIER_HDD_PATH}/jellyfin-media
-      type: ""
+      path: /Volumes
+      type: Directory
 
 volumeMounts:
-  - name: media-hdd
-    mountPath: /media-hdd
+  - name: hdd-root
+    mountPath: /hdd-root
+    mountPropagation: HostToContainer
 
 # Photos mount removed 2026-05-26 — was causing pod start failures
 # (Jellyfin's library scan on the live-growing Immich library
