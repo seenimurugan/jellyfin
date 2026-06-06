@@ -30,12 +30,13 @@ helm upgrade jellyfin jellyfin/jellyfin --namespace homelab \
 
 ## Storage
 
-| What | PVC | Backing |
+| What | Volume | Backing |
 |---|---|---|
 | Config + DB + metadata | `jellyfin-config-localpath-pvc` | local-path (VM ext4) |
-| Media (movies, TV, music) | `jellyfin-media-pvc` | hostPath: `/Volumes/Seeni's HDD/jellyfin/media/` |
+| Hot media files | `jellyfin-media-localpath-pvc` | local-path (VM SSD) |
+| Tiered (large) media | `/hdd-root` (hostPath `/Volumes`, `HostToContainer`) | `/hdd-root/homelab-hdd/jellyfin-media/` on external HDD |
 
-⚠️ Config is on local-path NOT the HDD — exFAT caused startup crashes. See [learnings.md](../../learnings.md). The HDD must be plugged in for media to be visible (but the app starts even if HDD is missing).
+⚠️ Config is on local-path NOT the HDD — exFAT caused startup crashes. The HDD is **no longer required at startup** — the app mounts `/Volumes` (always present) via `mountPropagation: HostToContainer`. Tiered files reappear automatically after HDD replug with no pod restart needed.
 
 ---
 
@@ -76,6 +77,27 @@ Media files don't need backup — they're already on the HDD (and ideally on a s
 ---
 
 ## Troubleshooting
+
+### Tiered (large) media files not playing after HDD replug
+
+**Background — propagation-safe mount (as of 2026-06):**  
+The pod no longer mounts `/Volumes/homelab-hdd` directly at `/media-hdd`. Instead it mounts the always-present parent `/Volumes` (hostPath, `type: Directory`) at `/hdd-root` with `mountPropagation: HostToContainer`. Tiered media is read via `/hdd-root/homelab-hdd/jellyfin-media/...`.
+
+- **HDD unplug** — Jellyfin keeps serving SSD media; tiered assets return a fast "not found" instead of hanging. No restart required.
+- **HDD replug** — tiered files reappear inside the running pod automatically. No restart required.
+- The old `hdd-healer` CronJob that force-restarted the pod on stale mounts has been **deleted**.
+
+If tiered files still don't appear after HDD replug, verify on the host first:
+```bash
+ls /Volumes/homelab-hdd/jellyfin-media/
+```
+Then check propagation into the pod:
+```bash
+kubectl exec -n homelab deployment/jellyfin -- ls /hdd-root/homelab-hdd/jellyfin-media/
+```
+If the host path works but the pod path is empty, ensure `mountPropagation: HostToContainer` is set in the Helm values (a `helm upgrade` may be needed if values drifted).
+
+---
 
 ### "Too many open files in system" errors / pod won't start
 OrbStack's exFAT passthrough wedges. Fix:
